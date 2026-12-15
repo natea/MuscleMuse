@@ -3,5 +3,5 @@
     "target": "ESNext", "module": "Preserve", "moduleResolution": "bundler", "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["bun"], "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true, "noEmit": true, "allowImportingTsExtensions": true
   },
-  "include": ["server.ts", "src", "test"]
+  "include": ["server.ts", "src", "test", "worker"]
 }

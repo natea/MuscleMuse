@@ -7,3 +7,4 @@ dist/
 public/vendor/
 excalidraw.log
 .DS_Store
+.wrangler/

@@ -1,0 +1,14 @@
+{
+  "name": "musclemuse-contact",
+  "main": "contact.ts",
+  "compatibility_date": "2026-05-01",
+  // The site is on GitHub Pages, so the form posts to this Worker on its own hostname.
+  "routes": [{ "pattern": "api.musclemuse.app", "custom_domain": true }],
+  "workers_dev": false,
+  // A copy of each message, kept 90 days.
+  "kv_namespaces": [{ "binding": "MESSAGES", "id": "260386587f6844248ea9fe9d3444fef3" }],
+  // Where the email goes is the secret CONTACT_TO, not written here.
+  // songfu.app is the domain already set up for sending on this Cloudflare account.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["contact@songfu.app"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4178", "simple": { "limit": 5, "period": 60 } }]
+}

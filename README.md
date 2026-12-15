@@ -122,6 +122,16 @@ video/                 Remotion project for the explainer video
 docs/                  GitHub Pages site and video files
 ```
 
+## Contact form
+
+The website is static (GitHub Pages, from `docs/`), so its contact form posts to a small Cloudflare Worker, [`worker/contact.ts`](worker/contact.ts), at `api.musclemuse.app/contact`. It emails each message to the address in the secret `CONTACT_TO` and keeps a copy in Workers KV for 90 days.
+
+```sh
+wrangler deploy -c worker/wrangler.jsonc
+wrangler secret put CONTACT_TO -c worker/wrangler.jsonc
+wrangler kv key list --binding MESSAGES --remote -c worker/wrangler.jsonc   # stored messages
+```
+
 ## The explainer video
 
 `video/` is a [Remotion](https://www.remotion.dev) project. The voice-over uses the same ElevenLabs voice as the coach.

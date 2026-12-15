@@ -73,10 +73,34 @@
     pre .c { color: var(--steel); }
     .keys { margin-top: 1.5rem; display: grid; gap: .6rem; color: var(--soft); }
     code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; }
+
+    .contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+    .contact .lead { margin-bottom: 1rem; }
+    form { display: grid; gap: 1.2rem; background: var(--white); border-radius: 12px; padding: clamp(1.3rem, 3vw, 2rem); }
+    .field { display: grid; gap: .4rem; min-width: 0; }
+    .field label, legend { font-weight: 600; padding: 0; }
+    .field label span, legend span { font-weight: 400; color: var(--soft); }
+    .field input, .field textarea { width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid #78838c; border-radius: 6px; padding: .7rem .85rem; }
+    .field textarea { resize: vertical; min-height: 9rem; }
+    .field [aria-invalid="true"] { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+    .trap { position: absolute; left: -200vw; }
+    fieldset { border: 0; padding: 0; min-width: 0; }
+    .picks { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .5rem; }
+    .picks label { position: relative; cursor: pointer; }
+    .picks input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .picks span { display: block; border: 1px solid #78838c; border-radius: 999px; padding: .4rem 1rem; font-weight: 600; }
+    .picks input:checked + span { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .picks input:focus-visible + span, form :is(input, textarea, button):focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .send { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+    .send button { border: 0; cursor: pointer; }
+    .send button:disabled { opacity: .6; cursor: default; }
+    .send p { flex: 1 1 14rem; color: var(--soft); font-size: 1rem; }
+    .send p.error { color: #a91522; font-weight: 600; }
+    .send p.done { color: #14663a; font-weight: 600; }
     footer { padding: 2.5rem 0 3rem; color: var(--soft); font-size: 1rem; border-top: 1px solid var(--line); }
 
     @media (max-width: 880px) {
-      .hero, .score { grid-template-columns: 1fr; }
+      .hero, .score, .contact { grid-template-columns: 1fr; }
       .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .features { grid-template-columns: 1fr; }
     }
@@ -90,6 +114,7 @@
       <a href="#demo">Demo</a>
       <a href="#how">How it works</a>
       <a href="#run">Run it</a>
+      <a href="#contact">Contact</a>
       <a href="https://github.com/natea/MuscleMuse">GitHub</a>
     </nav>
 
@@ -184,10 +209,73 @@ bun run dev            <span class="c"># open http://localhost:4178</span></code
     </div>
   </section>
 
+  <section id="contact">
+    <div class="wrap contact">
+      <div>
+        <h2>Want a coach for something else?</h2>
+        <p class="lead">MuscleMuse coaches strength training today. The same idea, a camera that checks your movement and a voice that corrects it, could work for dance, physical therapy, yoga, tai chi and more.</p>
+        <p class="lead">If you teach, treat, or practice one of these and want to see a coach built for it, write to me.</p>
+      </div>
+      <form id="contact-form" action="https://api.musclemuse.app/contact" method="post" novalidate>
+        <fieldset>
+          <legend>I'm interested in <span>(pick any)</span></legend>
+          <div class="picks">
+            <label><input type="checkbox" name="interests" value="Dance"><span>Dance</span></label>
+            <label><input type="checkbox" name="interests" value="Physical therapy"><span>Physical therapy</span></label>
+            <label><input type="checkbox" name="interests" value="Yoga"><span>Yoga</span></label>
+            <label><input type="checkbox" name="interests" value="Tai chi"><span>Tai chi</span></label>
+            <label><input type="checkbox" name="interests" value="Something else"><span>Something else</span></label>
+          </div>
+        </fieldset>
+        <div class="field"><label for="c-name">Your name <span>(optional)</span></label><input id="c-name" name="name" autocomplete="name" maxlength="120"></div>
+        <div class="field"><label for="c-email">Your email</label><input id="c-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="c-note"></div>
+        <div class="field trap" aria-hidden="true"><label for="c-website">Leave this empty</label><input id="c-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="field"><label for="c-message">What would you like it to coach?</label><textarea id="c-message" name="message" required minlength="10" maxlength="5000" aria-describedby="c-note"></textarea></div>
+        <div class="send">
+          <button class="button primary" type="submit">Send message</button>
+          <p id="c-note" role="status">Your email is only used to answer you.</p>
+        </div>
+        <noscript><p>This form needs JavaScript. You can also <a href="https://github.com/natea/MuscleMuse/issues">open an issue on GitHub</a>.</p></noscript>
+      </form>
+    </div>
+  </section>
+
   <footer>
     <div class="wrap">
       Built with <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker">MediaPipe Pose</a>, exercises from <a href="https://musclewiki.com">MuscleWiki</a>, voice by <a href="https://elevenlabs.io">ElevenLabs</a>, explainer made with <a href="https://www.remotion.dev">Remotion</a>. Code on <a href="https://github.com/natea/MuscleMuse">GitHub</a>.
     </div>
   </footer>
+  <script>
+    (() => {
+      const form = document.getElementById("contact-form");
+      const note = document.getElementById("c-note");
+      const button = form.querySelector("button");
+      const { name, email, message, website } = form.elements;
+      const say = (kind, text) => { note.className = kind; note.textContent = text; };
+      const reject = (field, text) => { field.setAttribute("aria-invalid", "true"); say("error", text); field.focus(); };
+      for (const field of [email, message]) field.addEventListener("input", () => field.removeAttribute("aria-invalid"));
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!email.checkValidity()) return reject(email, "That email address looks incomplete. I need it to answer you.");
+        if (message.value.trim().length < 10) return reject(message, "Write a sentence or so about what you have in mind.");
+        say("", "Sending…");
+        button.disabled = true;
+        try {
+          const res = await fetch(form.action, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: name.value, email: email.value, message: message.value, website: website.value, interests: new FormData(form).getAll("interests") }),
+          });
+          if (!res.ok) throw new Error(res.status);
+          form.reset();
+          say("done", "Sent. I'll answer at the address you gave.");
+        } catch {
+          say("error", "That didn't send. Your message is still here, so try again in a minute.");
+        } finally {
+          button.disabled = false;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
