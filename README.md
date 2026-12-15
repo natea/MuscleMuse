@@ -4,7 +4,7 @@
 
 **A webcam workout game that checks every rep.** Pick the muscles you want to train, follow recommended exercises from MuscleWiki, and earn points for every clean rep. MediaPipe tracks your body in the browser, only full-range, good-form reps count, and a voice coach talks you through the workout.
 
-**Website:** https://natea.github.io/MuscleMuse/
+**Website:** https://musclemuse.app/
 
 ## Videos
 
@@ -12,15 +12,15 @@
 
 A real workout: lateral raises, overhead triceps extensions, squats and good mornings, with the bloopers at the end where reps get rejected.
 
-[![Live demo of MuscleMuse: pose skeleton, rep counter and coach cues during a lateral raise](docs/media/live-demo-poster.jpg)](https://natea.github.io/MuscleMuse/#demo)
+[![Live demo of MuscleMuse: pose skeleton, rep counter and coach cues during a lateral raise](docs/media/live-demo-poster.jpg)](https://musclemuse.app/#demo)
 
-▶ [Watch the live demo](https://natea.github.io/MuscleMuse/#demo) · [download the MP4](docs/media/live-demo.mp4)
+▶ [Watch the live demo](https://musclemuse.app/#demo) · [download the MP4](docs/media/live-demo.mp4)
 
 ### How it works (80 seconds)
 
-[![MuscleMuse explainer video](docs/media/explainer-poster.jpg)](https://natea.github.io/MuscleMuse/)
+[![MuscleMuse explainer video](docs/media/explainer-poster.jpg)](https://musclemuse.app/)
 
-▶ [Watch the explainer](https://natea.github.io/MuscleMuse/) · [download the MP4](docs/media/explainer.mp4)
+▶ [Watch the explainer](https://musclemuse.app/) · [download the MP4](docs/media/explainer.mp4)
 
 GitHub doesn't play videos stored in a repository inside a README, so the images above open the videos on the project website.
 
