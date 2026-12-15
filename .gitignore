@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.cache/
+dist/
+public/vendor/
+excalidraw.log
+.DS_Store

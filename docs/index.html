@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MuscleMuse: a webcam workout game that checks every rep</title>
+  <meta name="description" content="Pick the muscles you want to train, follow recommended exercises, and earn points for every clean rep. Your webcam and MediaPipe check your form, and a voice coach talks you through it.">
+  <meta property="og:title" content="MuscleMuse">
+  <meta property="og:description" content="A webcam workout game that checks every rep.">
+  <meta property="og:image" content="https://natea.github.io/MuscleMuse/media/explainer-poster.jpg">
+  <link rel="icon" href="media/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wall: #e3e7ea; --panel: #f3f5f6; --line: #c3cad0; --steel: #8d979f; --ink: #14181d; --soft: #4d5861;
+      --red: #d4202e; --blue: #1d56b3; --yellow: #f0b81a; --green: #1f8a50; --white: #fbfcfc;
+      --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+      font: 400 1.125rem/1.55 "Barlow", system-ui, sans-serif; color: var(--ink); background: var(--wall);
+    }
+    * { box-sizing: border-box; margin: 0; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1; text-wrap: balance; }
+    a { color: var(--blue); }
+    .wrap { max-width: 1160px; margin: auto; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+    nav { display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem 0; }
+    nav .brand { display: flex; align-items: center; gap: .6rem; font: 700 1.6rem/1 var(--display); color: var(--ink); text-decoration: none; margin-right: auto; }
+    nav .brand img { width: 2.2rem; height: 2.2rem; }
+    nav a { font-weight: 600; text-decoration: none; color: var(--soft); }
+    nav a:hover { color: var(--ink); }
+
+    .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; padding: clamp(2rem, 6vw, 4.5rem) 0; }
+    .hero h1 { font-size: clamp(3.4rem, 8vw, 6.4rem); }
+    .hero h1 span { color: var(--red); }
+    .hero p { font-size: 1.3rem; color: var(--soft); margin: 1.2rem 0 1.8rem; max-width: 32rem; }
+    .plates { display: flex; align-items: center; gap: 6px; margin-bottom: 1.4rem; }
+    .plates i { display: block; width: 14px; border-radius: 3px; }
+    .plates b { display: block; height: 8px; width: 90px; background: var(--steel); border-radius: 4px; }
+    .cta { display: flex; flex-wrap: wrap; gap: .9rem; }
+    .button { display: inline-flex; align-items: center; gap: .5rem; border-radius: 6px; padding: .85rem 1.5rem; font: 700 1.35rem/1 var(--display); text-decoration: none; }
+    .button.primary { background: var(--red); color: #fff; }
+    .button.primary:hover { background: #b51825; }
+    .button.ghost { background: var(--ink); color: var(--white); }
+    .button.ghost:hover { background: #2a323a; }
+
+    video { display: block; width: 100%; border-radius: 14px; background: var(--ink); box-shadow: 0 24px 60px rgba(20, 24, 29, .22); }
+    section { padding: clamp(3rem, 7vw, 5.5rem) 0; }
+    section h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); margin-bottom: .8rem; }
+    .lead { color: var(--soft); font-size: 1.2rem; max-width: 44rem; margin-bottom: 2rem; }
+    .dark { background: var(--ink); color: var(--white); }
+    .dark .lead { color: #c5ced5; }
+    .demo { max-width: 820px; }
+
+    .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; counter-reset: step; }
+    .steps li { background: var(--white); border-radius: 12px; padding: 1.4rem 1.3rem 1.5rem; counter-increment: step; }
+    .steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 6px; background: var(--red); color: #fff; font: 700 1.5rem/1 var(--display); margin-bottom: .9rem; }
+    .steps h3 { font-size: 1.7rem; margin-bottom: .4rem; }
+    .steps p { color: var(--soft); font-size: 1.02rem; }
+
+    .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 2.5rem; }
+    .features h3 { font-size: 1.65rem; margin-bottom: .45rem; display: flex; align-items: center; gap: .6rem; }
+    .features h3::before { content: ""; width: 10px; height: 26px; border-radius: 3px; background: var(--c, var(--red)); }
+    .features p { color: #c5ced5; }
+
+    table { border-collapse: collapse; width: 100%; max-width: 40rem; font-size: 1.1rem; }
+    td { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+    td:last-child { text-align: right; font: 700 1.5rem/1 var(--display); color: var(--red); }
+    .score { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+    .moves { display: flex; flex-wrap: wrap; gap: .55rem; }
+    .moves span { background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: .35rem .9rem; font-weight: 600; }
+
+    pre { background: var(--ink); color: var(--white); border-radius: 12px; padding: 1.3rem 1.5rem; overflow-x: auto; font: 1rem/1.7 ui-monospace, Menlo, monospace; }
+    pre .c { color: var(--steel); }
+    .keys { margin-top: 1.5rem; display: grid; gap: .6rem; color: var(--soft); }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; }
+    footer { padding: 2.5rem 0 3rem; color: var(--soft); font-size: 1rem; border-top: 1px solid var(--line); }
+
+    @media (max-width: 880px) {
+      .hero, .score { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .features { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } nav a:not(.brand) { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><img src="media/logo.svg" alt="">MuscleMuse</a>
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#run">Run it</a>
+      <a href="https://github.com/natea/MuscleMuse">GitHub</a>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <div class="plates" aria-hidden="true"><b></b><i style="height:44px;background:var(--red)"></i><i style="height:36px;background:var(--blue)"></i><i style="height:28px;background:var(--yellow)"></i><i style="height:22px;background:var(--green)"></i></div>
+        <h1>Every rep, <span>checked.</span></h1>
+        <p>MuscleMuse is a workout game for your browser. Pick the muscles you want to train, follow recommended exercises, and earn points for every clean rep. Your webcam checks your form, and a voice coach talks you through it.</p>
+        <div class="cta">
+          <a class="button primary" href="#demo">Watch it work</a>
+          <a class="button ghost" href="https://github.com/natea/MuscleMuse">Get the code</a>
+        </div>
+      </div>
+      <video src="media/explainer.mp4" poster="media/explainer-poster.jpg" controls preload="metadata" playsinline></video>
+    </header>
+  </div>
+
+  <section class="dark" id="demo">
+    <div class="wrap">
+      <h2>See it live</h2>
+      <p class="lead">A real workout: lateral raises, overhead triceps extensions, squats and good mornings. Watch the skeleton, the rep counter and the coach's cues, and stay for the bloopers, where reps get rejected.</p>
+      <video class="demo" src="media/live-demo.mp4" poster="media/live-demo-poster.jpg" controls preload="metadata" playsinline></video>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="lead">Everything that watches you runs in your browser. Your video never leaves your computer.</p>
+      <ol class="steps">
+        <li><h3>Pick muscles</h3><p>Tap muscles on the body map. It suggests the ones you haven't trained lately.</p></li>
+        <li><h3>Get exercises</h3><p>Each muscle gets a recommended exercise from MuscleWiki, with a demo video and steps.</p></li>
+        <li><h3>Set the load</h3><p>Choose 1 to 30 reps, up to 10 sets, and 0 to 180 seconds of rest.</p></li>
+        <li><h3>Train on camera</h3><p>MediaPipe tracks your joints. Only full-range, controlled, good-form reps count.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="wrap">
+      <h2>What makes a rep count</h2>
+      <p class="lead">Each movement is judged by one joint angle, plus checks for the mistakes that matter for that exercise.</p>
+      <div class="features">
+        <div><h3>Full range</h3><p>The angle has to travel from the start position to the target and back. A curl starts with your elbow at 145° and must reach 65°.</p></div>
+        <div style="--c: var(--yellow)"><h3>Good form</h3><p>Swinging your back, elbows drifting, sagging hips in a push-up: a lasting fault fails the rep, and the coach says what to fix.</p></div>
+        <div style="--c: var(--blue)"><h3>Control</h3><p>Rushed reps don't count. Each movement has a minimum time per rep, so you can't bounce through a set.</p></div>
+        <div style="--c: var(--green)"><h3>Right position</h3><p>Before you start, it checks that you are side-on or facing the camera as needed, and that it can see the joints it measures.</p></div>
+        <div><h3>Voice coach</h3><p>An ElevenLabs voice explains the setup, counts every rep, and calls out faults. Without a key, your browser's voice is used.</p></div>
+        <div style="--c: var(--yellow)"><h3>Private</h3><p>Pose tracking runs on your machine with MediaPipe. The local server only talks to MuscleWiki, ElevenLabs, and Google once to download the pose model.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap score">
+      <div>
+        <h2>Points</h2>
+        <p class="lead">Clean reps in a row build a combo. Points add up to levels, and training on consecutive days builds a streak.</p>
+        <table>
+          <tr><td>Clean rep</td><td>+10</td></tr>
+          <tr><td>Combo, per rep in a row (max +10)</td><td>+2</td></tr>
+          <tr><td>Set complete</td><td>+25</td></tr>
+          <tr><td>Exercise complete</td><td>+100</td></tr>
+          <tr><td>Neglected muscle bonus</td><td>+50</td></tr>
+          <tr><td>New level every</td><td>1000</td></tr>
+        </table>
+      </div>
+      <div>
+        <h2>12 movements</h2>
+        <p class="lead">Bodyweight and dumbbell exercises that a single camera can judge well, covering 9 muscle groups.</p>
+        <div class="moves">
+          <span>Squat</span><span>Lunge</span><span>Push-up</span><span>Biceps curl</span><span>Shoulder press</span><span>Lateral raise</span>
+          <span>Triceps extension</span><span>Row</span><span>Hip hinge</span><span>Glute bridge</span><span>Sit-up</span><span>Leg raise</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="run">
+    <div class="wrap">
+      <h2>Run it yourself</h2>
+      <p class="lead">MuscleMuse runs on your own computer with <a href="https://bun.sh" style="color:var(--yellow)">Bun</a>. Use Chrome, and allow the camera when asked.</p>
+<pre><code>git clone https://github.com/natea/MuscleMuse.git
+cd MuscleMuse
+bun install
+cp .env.example .env   <span class="c"># add your API keys</span>
+bun run dev            <span class="c"># open http://localhost:4178</span></code></pre>
+      <div class="keys" style="color:#c5ced5">
+        <div><code>MUSCLEWIKI_API_KEY</code>: exercises, steps and demo videos. Without it, a built-in list of 17 exercises is used.</div>
+        <div><code>ELEVENLABS_API_KEY</code>: the coach's voice. Without it, the browser's built-in voice is used.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      Built with <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker">MediaPipe Pose</a>, exercises from <a href="https://musclewiki.com">MuscleWiki</a>, voice by <a href="https://elevenlabs.io">ElevenLabs</a>, explainer made with <a href="https://www.remotion.dev">Remotion</a>. Code on <a href="https://github.com/natea/MuscleMuse">GitHub</a>.
+    </div>
+  </footer>
+</body>
+</html>
